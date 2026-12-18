@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thi thử Vật lí 11 — Chuẩn THPTQG 2025</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script src="answers.data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- MÀN HÌNH 1: CHỌN ĐỀ & NHẬP HỌ TÊN -->
+  <main id="startScreen" class="start-screen">
+    <div class="start-container">
+      <header class="brand-header">
+        <span class="badge-pill">Chuẩn cấu trúc THPTQG 2025</span>
+        <h1>Hệ thống thi thử Vật lí 11 trực tuyến</h1>
+        <p class="subtitle">Thời gian làm bài: <strong>50 phút</strong> · Tổng điểm: <strong>10,0 điểm</strong> · Tự động lưu nháp &amp; chấm điểm chi tiết</p>
+      </header>
+
+      <section class="card start-card">
+        <div class="form-group">
+          <label for="studentNameInput" class="form-label">
+            Họ và tên thí sinh <span class="required-mark">*</span>
+          </label>
+          <input
+            type="text"
+            id="studentNameInput"
+            class="text-input"
+            placeholder="Ví dụ: Nguyễn Văn An"
+            maxlength="80"
+            autocomplete="name"
+          >
+          <p id="nameError" class="field-error hidden">Vui lòng nhập họ và tên trước khi bắt đầu làm bài.</p>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <span class="form-label">Chọn đề thi (Đề 01 – Đề 10)</span>
+            <span id="draftHint" class="draft-hint hidden"></span>
+          </div>
+          <div id="examGrid" class="exam-grid" role="radiogroup" aria-label="Danh sách đề thi"></div>
+        </div>
+
+        <div class="structure-box">
+          <div class="structure-item">
+            <span class="structure-title">Phần I</span>
+            <span class="structure-desc">18 câu trắc nghiệm (0,25 đ/câu = 4,5đ)</span>
+          </div>
+          <div class="structure-item">
+            <span class="structure-title">Phần II</span>
+            <span class="structure-desc">4 câu Đúng/Sai (1 ý 0,1 · 2 ý 0,25 · 3 ý 0,5 · 4 ý 1,0đ)</span>
+          </div>
+          <div class="structure-item">
+            <span class="structure-title">Phần III</span>
+            <span class="structure-desc">6 câu trả lời ngắn (0,25 đ/câu = 1,5đ)</span>
+          </div>
+        </div>
+
+        <div class="notice-box">
+          <strong>Quy định làm bài:</strong>
+          <ul>
+            <li>Trên máy tính, hệ thống tự bật chế độ toàn màn hình khi bắt đầu làm bài.</li>
+            <li>Không chuyển tab, rời cửa sổ thi hoặc thoát toàn màn hình quá <strong>3 lần</strong> (vượt quá 3 lần hệ thống tự động nộp bài).</li>
+            <li>Đáp án đang chọn được tự động lưu nháp trên trình duyệt để tránh mất bài khi tải lại trang.</li>
+          </ul>
+        </div>
+
+        <div class="start-actions">
+          <button id="startBtn" type="button" class="btn btn-primary btn-lg">Bắt đầu làm bài</button>
+          <button id="clearDraftBtn" type="button" class="btn btn-ghost hidden">Xóa nháp đề này</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MÀN HÌNH 2: LÀM BÀI -->
+  <section id="examScreen" class="exam-screen hidden" aria-label="Màn hình làm bài thi">
+    <header class="exam-header">
+      <div class="exam-meta">
+        <span id="headerExamTitle" class="exam-tag">Đề số 01</span>
+        <span id="headerStudentName" class="student-tag">Thí sinh</span>
+      </div>
+
+      <div class="exam-status">
+        <div class="progress-pill" id="progressPill">Đã làm 0/28</div>
+        <div class="violation-pill hidden" id="violationPill" title="Số lần rời màn hình làm bài">
+          Vi phạm: <span id="violationCountText">0</span>/3
+        </div>
+        <div class="timer-pill" id="timerPill" aria-live="polite">
+          <span class="timer-label">Còn lại</span>
+          <strong id="timerDisplay">50:00</strong>
+        </div>
+      </div>
+
+      <div class="exam-actions">
+        <button id="fullscreenBtn" type="button" class="btn btn-outline btn-sm desktop-only">Toàn màn hình</button>
+        <button id="submitTopBtn" type="button" class="btn btn-primary btn-sm">Nộp bài</button>
+      </div>
+    </header>
+
+    <div class="mobile-tabs" role="tablist" aria-label="Chuyển giữa đề thi và phiếu trả lời">
+      <button type="button" class="tab-btn active" data-tab="pdf" role="tab" aria-selected="true">Đề thi (PDF)</button>
+      <button type="button" class="tab-btn" data-tab="sheet" role="tab" aria-selected="false">Phiếu trả lời</button>
+    </div>
+
+    <div class="exam-workspace">
+      <div id="pdfPane" class="pdf-pane active-pane">
+        <div class="pane-topbar">
+          <span>Đề thi trực tuyến</span>
+          <a id="pdfFallbackLink" href="#" target="_blank" rel="noopener" class="pdf-open-link">Mở PDF tab mới nếu không hiển thị</a>
+        </div>
+        <iframe id="pdfFrame" title="Nội dung đề thi Vật lí 11" loading="eager"></iframe>
+      </div>
+
+      <div id="sheetPane" class="sheet-pane">
+        <div class="sheet-scroll" id="answerSheet">
+          <div class="sheet-section">
+            <div class="section-head">
+              <h2>Phần I. Trắc nghiệm nhiều lựa chọn</h2>
+              <span class="section-sub">18 câu · 0,25 điểm/câu</span>
+            </div>
+            <div id="part1Container" class="p1-list"></div>
+          </div>
+
+          <div class="sheet-section">
+            <div class="section-head">
+              <h2>Phần II. Trắc nghiệm Đúng / Sai</h2>
+              <span class="section-sub">4 câu · mỗi câu 4 ý a, b, c, d</span>
+            </div>
+            <div id="part2Container" class="p2-list"></div>
+          </div>
+
+          <div class="sheet-section">
+            <div class="section-head">
+              <h2>Phần III. Trắc nghiệm trả lời ngắn</h2>
+              <span class="section-sub">6 câu · 0,25 điểm/câu · chấp nhận dấu , hoặc .</span>
+            </div>
+            <div id="part3Container" class="p3-list"></div>
+          </div>
+
+          <div class="sheet-footer">
+            <button id="submitBottomBtn" type="button" class="btn btn-primary btn-lg btn-block">Nộp bài thi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH 3: KẾT QUẢ & LỜI GIẢI -->
+  <main id="resultScreen" class="result-screen hidden">
+    <div class="result-container">
+      <section class="card result-summary-card">
+        <div class="summary-top">
+          <div>
+            <span class="badge-pill" id="resultExamBadge">Đề số 01</span>
+            <h1 id="resultStudentTitle">Kết quả bài làm</h1>
+            <p class="summary-meta" id="resultMetaLine"></p>
+          </div>
+          <div class="total-score-box">
+            <span class="total-label">Tổng điểm</span>
+            <strong id="totalScoreText" class="total-value">0,00</strong>
+            <span class="total-max">/ 10 điểm</span>
+          </div>
+        </div>
+
+        <div class="part-scores-grid">
+          <div class="part-score-item">
+            <span class="part-name">Phần I (18 câu)</span>
+            <strong id="p1ScoreText">0,00 / 4,50</strong>
+          </div>
+          <div class="part-score-item">
+            <span class="part-name">Phần II (4 câu Đ/S)</span>
+            <strong id="p2ScoreText">0,00 / 4,00</strong>
+          </div>
+          <div class="part-score-item">
+            <span class="part-name">Phần III (6 câu)</span>
+            <strong id="p3ScoreText">0,00 / 1,50</strong>
+          </div>
+        </div>
+
+        <div class="sync-bar" id="syncBar">
+          <div class="sync-status" id="syncStatusText">Đang lưu điểm...</div>
+          <div class="sync-actions">
+            <button id="retrySendBtn" type="button" class="btn btn-outline btn-sm hidden">Thử gửi lại</button>
+            <button id="copyReportBtn" type="button" class="btn btn-outline btn-sm">Sao chép báo cáo điểm</button>
+            <button id="newExamBtn" type="button" class="btn btn-primary btn-sm">Làm đề khác</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card review-card">
+        <div class="review-header">
+          <h2>Phân tích chi tiết &amp; lời giải</h2>
+          <div class="filter-group" role="group" aria-label="Lọc câu hỏi xem lại">
+            <button type="button" class="filter-btn active" data-filter="all">Tất cả (28)</button>
+            <button type="button" class="filter-btn" data-filter="wrong">Chưa trọn điểm</button>
+            <button type="button" class="filter-btn" data-filter="correct">Đúng hoàn toàn</button>
+          </div>
+        </div>
+        <div id="reviewContainer" class="review-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL XÁC NHẬN NỘP BÀI -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 id="confirmTitle">Xác nhận nộp bài</h3>
+      <p id="confirmMessage" class="modal-text"></p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" type="button" class="btn btn-outline">Tiếp tục làm bài</button>
+        <button id="confirmSubmitBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẢNH BÁO VI PHẠM -->
+  <div id="violationModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="violationTitle">
+    <div class="modal-card modal-warning">
+      <div class="warning-icon" aria-hidden="true">!</div>
+      <h3 id="violationTitle">Bạn đã rời khỏi màn hình làm bài (lần 1/3)</h3>
+      <p id="violationMessage" class="modal-text"></p>
+      <div class="modal-actions">
+        <button id="violationAckBtn" type="button" class="btn btn-primary">Quay lại làm bài</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</body>
+</html>
